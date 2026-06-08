@@ -34,6 +34,7 @@ mod certificate;
 mod error;
 mod name;
 mod config;
+mod verifier;
 
 pub use error::Error;
 pub use name::Name;

@@ -429,7 +429,7 @@ impl TlsConfig {
     /// let tls_config = TlsConfig::from_bytes(certs, key).with_mutual(mtls_config);
     ///
     /// let mtls = tls_config.mutual().unwrap();
-    /// assert_eq!(mtls.ca_certs().unwrap_left(), Path::new("path/to/cert.pem"));
+    /// assert_eq!(mtls.ca_certs().unwrap().unwrap_left(), Path::new("path/to/cert.pem"));
     /// assert!(mtls.mandatory);
     /// ```
     #[cfg(feature = "mtls")]
@@ -456,14 +456,7 @@ impl TlsConfig {
 
         #[cfg(feature = "mtls")]
         let verifier = match self.mutual {
-            Some(ref mtls) => {
-                let ca = Arc::new(mtls.load_ca_certs()?);
-                let verifier = WebPkiClientVerifier::builder_with_provider(ca, provider.clone());
-                match mtls.mandatory {
-                    true => verifier.build()?,
-                    false => verifier.allow_unauthenticated().build()?,
-                }
-            },
+            Some(ref mtls) => mtls.client_cert_verifier(provider.clone())?,
             None => WebPkiClientVerifier::no_client_auth(),
         };
 
